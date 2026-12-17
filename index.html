@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RL Playground: watch an agent learn by trial and error</title>
+  <meta name="description" content="An interactive grid world where a Q-learning agent learns by trial and error. Draw walls, lava and coins, tweak the learning rate and exploration, and watch the values spread.">
+  <meta name="theme-color" content="#14121c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c5cff'/%3E%3Crect x='7' y='9' width='18' height='15' rx='6' fill='%23fff'/%3E%3Ccircle cx='13' cy='15' r='2.2' fill='%231b1530'/%3E%3Ccircle cx='19' cy='15' r='2.2' fill='%231b1530'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#controls">Skip to controls</a>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--agent)"/><rect x="7" y="9" width="18" height="15" rx="6" fill="#fff"/><circle cx="13" cy="15" r="2.2" fill="#1b1530"/><circle cx="19" cy="15" r="2.2" fill="#1b1530"/></svg>
+      <div>
+        <h1>RL Playground</h1>
+        <p class="tag">Watch an agent learn by trial and error. No labels, no examples: just rewards.</p>
+      </div>
+    </div>
+    <nav class="links" aria-label="Project links">
+      <a href="https://github.com/suryasreenivasan/mario-dqn" target="_blank" rel="noopener">The big version: Mario DQN <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/suryasreenivasan/rl-playground" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col" aria-label="Grid world">
+      <div class="presets" role="group" aria-label="Choose a world" id="presets"></div>
+      <p class="blurb" id="blurb"></p>
+
+      <div class="stage" id="stage">
+        <canvas id="grid" tabindex="0" role="img" aria-describedby="gridHelp"></canvas>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+      <p class="sr-only" id="gridHelp">Grid world. Focus the grid and use the arrow keys to move the cursor, then press Enter to use the selected tool on that cell. The cell inspector below the chart reads out the agent's values for the selected cell.</p>
+
+      <div class="toolbar">
+        <div class="tools" role="radiogroup" aria-label="Edit tool" id="tools"></div>
+        <label class="switch"><input type="checkbox" id="gravity"><span>Side-scroller physics</span></label>
+      </div>
+
+      <dl class="stats" aria-label="Training stats">
+        <div><dt>Episode</dt><dd id="sEpisode">0</dd></div>
+        <div><dt>Steps</dt><dd id="sSteps">0</dd></div>
+        <div><dt>Episode reward</dt><dd id="sReward">0.0</dd></div>
+        <div><dt>Exploring (ε)</dt><dd id="sEps">0.30</dd></div>
+        <div><dt>Goal rate, last 50</dt><dd id="sSuccess">–</dd></div>
+      </dl>
+
+      <div class="controls" id="controls" role="group" aria-label="Playback">
+        <button id="bStep" title="One step (N)"><span aria-hidden="true">⏭</span> Step</button>
+        <button id="bPlay" class="primary" title="Play or pause (Space)"><span aria-hidden="true">▶</span> Play</button>
+        <button id="bTrain" title="Train fast without animation (F)"><span aria-hidden="true">⚡</span> Train 500 episodes</button>
+        <button id="bTest" title="Run the learned policy with no exploring (T)"><span aria-hidden="true">🏁</span> Test run</button>
+        <button id="bReset" class="ghost" title="Forget everything (R)"><span aria-hidden="true">↺</span> Reset agent</button>
+      </div>
+
+      <div class="params">
+        <fieldset class="algo">
+          <legend>Algorithm</legend>
+          <label><input type="radio" name="algo" value="q" checked> Q-learning</label>
+          <label><input type="radio" name="algo" value="sarsa"> SARSA</label>
+        </fieldset>
+        <div class="slider"><label for="rAlpha">Learning rate α <output id="oAlpha"></output></label><input type="range" id="rAlpha" min="0.01" max="1" step="0.01" value="0.5"></div>
+        <div class="slider"><label for="rGamma">Discount γ <output id="oGamma"></output></label><input type="range" id="rGamma" min="0" max="0.999" step="0.001" value="0.95"></div>
+        <div class="slider"><label for="rEps">Exploration ε <output id="oEps"></output></label><input type="range" id="rEps" min="0" max="1" step="0.01" value="0.3"></div>
+        <div class="slider"><label for="rDecay">ε decay per episode <output id="oDecay"></output></label><input type="range" id="rDecay" min="0.9" max="1" step="0.001" value="0.99"></div>
+        <div class="slider"><label for="rSpeed">Speed <output id="oSpeed"></output></label><input type="range" id="rSpeed" min="0" max="10" step="1" value="3"></div>
+      </div>
+
+      <div class="viewopts" role="group" aria-label="What to draw">
+        <label class="switch"><input type="checkbox" id="vValues" checked><span>Value heatmap</span></label>
+        <label class="switch"><input type="checkbox" id="vArrows" checked><span>Best-move arrows</span></label>
+        <label class="switch"><input type="checkbox" id="vNumbers"><span>Numbers</span></label>
+        <button class="link" id="bShare">Copy link to this world</button>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw bad"></i>expects punishment</span>
+        <span class="ramp"></span>
+        <span><i class="sw good"></i>expects reward</span>
+      </div>
+      <p class="kbd-help">Keys: <kbd>Space</kbd> play/pause · <kbd>N</kbd> step · <kbd>F</kbd> train · <kbd>T</kbd> test · <kbd>R</kbd> reset</p>
+    </section>
+
+    <aside class="side-col">
+      <section class="card" aria-labelledby="hChart">
+        <h2 id="hChart">Reward per episode</h2>
+        <div class="chart-wrap">
+          <canvas id="chart" role="img" aria-label="Line chart of total reward for each episode, with a moving average"></canvas>
+          <div class="chart-tip" id="chartTip" hidden></div>
+        </div>
+        <p class="caption" id="chartSummary">Each episode starts at the dashed square and ends at the goal, in lava or a pit, or when time runs out. The line climbs as the agent gets better.</p>
+      </section>
+
+      <section class="card" aria-labelledby="hUpdate">
+        <h2 id="hUpdate">What it just learned</h2>
+        <div class="update" id="update"><p class="muted">Take a step to see the Q-learning update with real numbers.</p></div>
+      </section>
+
+      <section class="card" aria-labelledby="hInspect">
+        <h2 id="hInspect">Cell inspector</h2>
+        <div id="inspect"><p class="muted">Pick the <strong>Inspect</strong> tool and click a cell (or hover over it) to see the agent's Q-value for each move there.</p></div>
+      </section>
+
+      <section class="card learn" aria-labelledby="hLearn">
+        <h2 id="hLearn">How it works</h2>
+        <details open>
+          <summary>What am I looking at?</summary>
+          <p>The purple blob is an <strong>agent</strong>. Nobody tells it the way to the flag. It moves, sees what happens, and slowly writes down which moves turned out well. That is reinforcement learning: learning from <em>consequences</em> instead of from examples.</p>
+          <p>Colours show what it has learned so far: <span class="pill good">blue</span> cells are places it expects good things from, <span class="pill bad">red</span> cells are places it expects trouble. Arrows are its current favourite move in each cell.</p>
+        </details>
+        <details>
+          <summary>Reward: the only feedback</summary>
+          <p>Every move costs <strong>−0.1</strong>, so dawdling is bad. A coin gives <strong>+2</strong> (once per episode). The goal gives <strong>+10</strong>. Lava or falling in a pit gives <strong>−10</strong>. Both end the episode.</p>
+          <p>That is all the agent ever gets: a number after each move. It has to work out on its own that a move ten steps ago was the reason it reached the goal.</p>
+        </details>
+        <details>
+          <summary>Explore or exploit? (ε)</summary>
+          <p>If the agent always does what looks best right now, it may never find a better route. So with probability <strong>ε</strong> (epsilon) it tries a random move instead. A <strong>?</strong> appears over it when that happens.</p>
+          <p>Early on you want lots of exploring; later you want it to use what it knows. <strong>ε decay</strong> shrinks ε a little after every episode. Try ε = 0 on a fresh agent and see how it can get stuck.</p>
+        </details>
+        <details>
+          <summary>Q-values: a cheat sheet it writes itself</summary>
+          <p>For every cell and every move the agent keeps one number, <strong>Q(s, a)</strong>: "if I make move <em>a</em> here and play well afterwards, how much reward do I expect in total?" After each step it nudges that number toward what actually happened:</p>
+          <p class="formula">Q(s,a) ← Q(s,a) + α · [ r + γ · max Q(s′, ·) − Q(s,a) ]</p>
+          <p>In words: new guess = old guess + a bit of (what I got + what I think the next cell is worth − old guess). The goal's value leaks backwards one cell at a time, which is why the blue spreads out from the flag.</p>
+        </details>
+        <details>
+          <summary>Learning rate α and discount γ</summary>
+          <p><strong>α</strong> is how far each nudge moves the guess. 1 means "trust only the latest result"; small values average over many tries. This world has no randomness, so big values work.</p>
+          <p><strong>γ</strong> is how much the agent cares about the future. Near 1 it plans far ahead; at 0 it only cares about the very next reward and will never find a distant goal. Try it on the Maze.</p>
+        </details>
+        <details>
+          <summary>Q-learning vs SARSA</summary>
+          <p><strong>Q-learning</strong> learns as if it will play perfectly from the next step on (it uses the <em>best</em> next move). <strong>SARSA</strong> learns from the move it will <em>actually</em> make next, random exploring included.</p>
+          <p>On <strong>Cliff edge</strong> with ε left on, Q-learning learns the shortest path right along the lava, and still falls in sometimes while exploring. SARSA knows it slips now and then, so it learns a safer path one row up.</p>
+        </details>
+        <details>
+          <summary>From this grid to Mario</summary>
+          <p>Here the whole brain is a table with one row per cell (times which coins are taken). That works because there are only a few hundred situations.</p>
+          <p>A real game screen has more possible pictures than there are atoms in the universe, so a table is impossible. <a href="https://github.com/suryasreenivasan/mario-dqn" target="_blank" rel="noopener">Mario DQN</a> swaps the table for a neural network that looks at the pixels and <em>predicts</em> the Q-values. The update rule is the same one you see above; the network just generalises between screens it has never seen.</p>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p>Made by <a href="https://github.com/suryasreenivasan" target="_blank" rel="noopener">@suryasreenivasan</a> · MIT licence · plain HTML, CSS and JavaScript, no libraries.</p>
+  </footer>
+
+  <div class="sr-only" id="announce" aria-live="polite"></div>
+  <div class="cell-tip" id="cellTip" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
