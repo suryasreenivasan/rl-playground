@@ -439,7 +439,7 @@ function buttons() {
   set('bSolo', mode === 'solo', 'Go solo', 'no guessing');
   // Point at the button that makes sense next.
   let next = '';
-  if (s && mode === 'idle' && !(level.build && !s.count)) {
+  if (s && level && mode === 'idle' && !(level.build && !s.count)) {
     const n = s.trainer.history.length;
     next = !n ? 'bTry' : n < 30 || s.trainer.successRate(20) < 0.7 ? 'bPractise' : 'bSolo';
   }
