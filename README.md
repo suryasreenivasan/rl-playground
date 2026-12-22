@@ -2,9 +2,9 @@
 
 **Watch an agent learn by trial and error, live in your browser.**
 
-[![RL Playground in 24 seconds: the agent wanders, the values spread, it heads straight for the goal, then re-learns a world you draw](docs/trailer-preview.webp)](https://suryasreenivasan.github.io/#trailer-rl-playground)
+[![RL Playground in 22 seconds: Pip falls in lava, practises until hills grow toward the flag, then walks uphill to it](docs/trailer-preview.webp)](https://suryasreenivasan.github.io/#trailer-rl-playground)
 
-**[▶ Watch the trailer with sound](https://suryasreenivasan.github.io/#trailer-rl-playground)** (24 seconds; it shows the first version of the app, before the islands)
+**[▶ Watch the trailer with sound](https://suryasreenivasan.github.io/#trailer-rl-playground)** (22 seconds)
 
 ## **[Play it](https://suryasreenivasan.github.io/rl-playground/)**
 
@@ -12,7 +12,7 @@ This is Pip. Pip has never seen a flag, a coin or lava. You pick an island, let 
 
 ![Pip practises in the maze: the ground rises along the good route, then Pip walks uphill to the flag on its own](docs/demo.gif)
 
-**The ground is what Pip has learned.** Tiles it expects good things from grow into green hills, tiles it regrets sink, and tiles it has never visited stay grey. Once a hill leads all the way to the flag, Pip can just walk uphill.
+**The ground is what Pip has learned.** Tiles it expects good things from grow into green hills, tiles that lead nowhere stay low and sandy, and tiles it has never visited stay grey. Once a hill leads all the way to the flag, Pip can just walk uphill.
 
 ![The map: six islands joined by stepping stones, each with three stars to earn](docs/screenshot.jpg)
 
