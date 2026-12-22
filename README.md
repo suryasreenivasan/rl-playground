@@ -2,9 +2,11 @@
 
 **Watch an agent learn by trial and error, live in your browser.**
 
-[![RL Playground in 24 seconds: the agent wanders, the values spread, it heads straight for the goal, then re-learns a world you draw](docs/rl-playground-video-poster.jpg)](docs/rl-playground-video.mp4)
+[![RL Playground in 24 seconds: the agent wanders, the values spread, it heads straight for the goal, then re-learns a world you draw](docs/trailer-preview.webp)](https://suryasreenivasan.github.io/#trailer-rl-playground)
 
-*▶ Click the image to watch the 24-second video (real runs, with sound).* **[Try it live](https://suryasreenivasan.github.io/rl-playground/)**
+**[▶ Watch the trailer with sound](https://suryasreenivasan.github.io/#trailer-rl-playground)** (24 seconds)
+
+*Real runs of the real app.* **[Try it live](https://suryasreenivasan.github.io/rl-playground/)**
 
 Draw a world with walls, lava, coins and a goal, then watch a tabular Q-learning agent go from bumping around at random to finding the best route. The values it learns show up as a heatmap, its favourite move in each cell as an arrow, and its progress as a reward-per-episode chart.
 
