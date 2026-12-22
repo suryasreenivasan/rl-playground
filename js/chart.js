@@ -22,6 +22,7 @@ export class RewardChart {
 
   resize() {
     const w = this.canvas.parentElement.clientWidth;
+    if (!w) return; // the drawer is closed
     const h = 180;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.w = w; this.h = h;
@@ -63,7 +64,7 @@ export class RewardChart {
       ctx.fillStyle = soft;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Press Play or Train to start collecting episodes', w / 2, h / 2);
+      ctx.fillText('Nothing yet. Press Try or Practise.', w / 2, h / 2);
       return;
     }
 
@@ -89,9 +90,9 @@ export class RewardChart {
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText('episode 1', pad.l, h - 6);
+    ctx.fillText('try 1', pad.l, h - 6);
     ctx.textAlign = 'right';
-    ctx.fillText(`episode ${n}`, w - pad.r, h - 6);
+    ctx.fillText(`try ${n}`, w - pad.r, h - 6);
 
     // Raw rewards, bucketed so thousands of episodes stay fast
     const step = Math.max(1, Math.floor(n / pw));
@@ -124,7 +125,7 @@ export class RewardChart {
     ctx.fillStyle = ink;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(`avg of last ${this.window}: ${this.avg[n - 1].toFixed(1)}`, w - pad.r, Math.max(pad.t + 14, Y(this.avg[n - 1]) - 6));
+    ctx.fillText(`last ${this.window}: ${this.avg[n - 1].toFixed(1)}`, w - pad.r, Y(this.avg[n - 1]) < h / 2 ? Y(this.avg[n - 1]) + 30 : Y(this.avg[n - 1]) - 12);
 
     // Hover crosshair + tooltip
     if (this.hoverX !== null && this.hoverX >= pad.l - 4) {
@@ -136,7 +137,7 @@ export class RewardChart {
       ctx.beginPath(); ctx.arc(x, Y(this.avg[i]), 4, 0, Math.PI * 2); ctx.fill();
       const d = data[i];
       this.tip.hidden = false;
-      this.tip.innerHTML = `<strong>Episode ${i + 1}</strong><br>reward ${d.reward.toFixed(1)} · ${d.steps} steps<br>${OUTCOME[d.outcome] || ''}<br><span class="muted">avg ${this.avg[i].toFixed(1)}</span>`;
+      this.tip.innerHTML = `<strong>Try ${i + 1}</strong><br>reward ${d.reward.toFixed(1)} · ${d.steps} steps<br>${OUTCOME[d.outcome] || ''}<br><span class="muted">avg ${this.avg[i].toFixed(1)}</span>`;
       const tw = this.tip.offsetWidth;
       this.tip.style.left = Math.min(w - tw, Math.max(0, x + 12 - (x > w * 0.6 ? tw + 24 : 0))) + 'px';
       this.tip.style.top = '8px';

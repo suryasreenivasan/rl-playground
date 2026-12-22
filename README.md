@@ -4,34 +4,30 @@
 
 [![RL Playground in 24 seconds: the agent wanders, the values spread, it heads straight for the goal, then re-learns a world you draw](docs/trailer-preview.webp)](https://suryasreenivasan.github.io/#trailer-rl-playground)
 
-**[▶ Watch the trailer with sound](https://suryasreenivasan.github.io/#trailer-rl-playground)** (24 seconds)
+**[▶ Watch the trailer with sound](https://suryasreenivasan.github.io/#trailer-rl-playground)** (24 seconds; it shows the first version of the app, before the islands)
 
-*Real runs of the real app.* **[Try it live](https://suryasreenivasan.github.io/rl-playground/)**
+## **[Play it](https://suryasreenivasan.github.io/rl-playground/)**
 
-Draw a world with walls, lava, coins and a goal, then watch a tabular Q-learning agent go from bumping around at random to finding the best route. The values it learns show up as a heatmap, its favourite move in each cell as an arrow, and its progress as a reward-per-episode chart.
+This is Pip. Pip has never seen a flag, a coin or lava. You pick an island, let Pip bump around, and watch it work out what to do.
 
-![The agent learning the mini side-scroller level: it explores, the values spread back from the flag, then a test run jumps the pits and reaches the flag](docs/demo.gif)
+![Pip practises in the maze: the ground rises along the good route, then Pip walks uphill to the flag on its own](docs/demo.gif)
 
-![The full app: grid world, controls, reward chart and the live Q-learning update](docs/screenshot.jpg)
+**The ground is what Pip has learned.** Tiles it expects good things from grow into green hills, tiles it regrets sink, and tiles it has never visited stay grey. Once a hill leads all the way to the flag, Pip can just walk uphill.
+
+![The map: six islands joined by stepping stones, each with three stars to earn](docs/screenshot.jpg)
 
 This is the small, see-through companion to [**mario-dqn**](https://github.com/suryasreenivasan/mario-dqn), where the same idea, with a neural network in place of the table, learns Super Mario Bros 1-1 from raw pixels.
 
-**Live demo:** `https://suryasreenivasan.github.io/rl-playground/` (once GitHub Pages is on, see below)
+## What's there to find
 
-## What you can do
+- **Six islands**, all open from the start: *First Steps*, *Lava Ledge*, *The Maze*, *Two Coins*, *Long Jump* (a side-scroller with gravity) and *Your Island*, which you build yourself. Each has three stars.
+- **Three buttons:** *Try* watches one go, *Practise* runs 100 quick ones, *Go solo* follows what Pip has learned with no guessing.
+- **Ten field notes** that turn up when you notice something: what a reward is, why Pip explores, Q-values, foresight (γ), Q-learning vs SARSA, and how this grows into a deep Q-network.
+- **Tap any tile** to see the four Q-values behind it and the last update written out with real numbers.
+- **Build** walls, lava, coins and flags on any island and see whether Pip copes. *Copy link* puts your island in the URL.
+- **Dials** for Q-learning or SARSA, γ, ε and α, and a **Progress** chart of the reward per try.
 
-- **Pick a world:** *First steps*, *Cliff edge*, *Maze*, *Coin detour*, a gravity-based *Mini side-scroller* (walk, jump, two pits, a pipe and a flag), or a *Blank canvas*.
-- **Edit it:** choose a tool (wall, lava, coin, goal, start, erase) and click or drag on the grid. It works with touch and keyboard too (arrow keys move a cursor, Enter paints). The agent keeps what it has learned, so you can move a wall and watch it adapt.
-- **Train it:** step one move at a time, play at 1 to 1000 steps per second, train 500 episodes in a blink, or do a **test run** that follows the learned policy with no random moves.
-- **Tune it:** Q-learning or SARSA, learning rate α, discount γ, exploration ε and ε decay.
-- **See inside it:**
-  - value heatmap (blue = expects reward, red = expects trouble) and best-move arrows
-  - a **cell inspector** with the four Q-values of any cell
-  - the **last update written out with real numbers**: `Q(s,a) ← Q + α · [r + γ · max Q(s′) − Q]`
-  - a reward-per-episode chart with a moving average and hover readout
-- **Share it:** "Copy link to this world" puts your map in the URL.
-
-A side panel explains each idea in plain language: reward, exploration vs exploitation, Q-values, α and γ, Q-learning vs SARSA, and how this grows into a deep Q-network.
+Your stars, notes and own island are saved in your browser. Nothing is sent anywhere.
 
 ## How it works
 
@@ -39,18 +35,21 @@ A side panel explains each idea in plain language: reward, exploration vs exploi
 |---|---|
 | [`js/env.js`](js/env.js) | The grid world. Deterministic rules: −0.1 per move, +2 per coin, +10 at the goal, −10 for lava or a pit. Top-down mode has four moves; side-scroller mode has walk left/right and jump left/right (rise 2, drift 3, then fall). |
 | [`js/agent.js`](js/agent.js) | The learner: a `Float32Array` Q-table, ε-greedy action choice with random tie-breaks, and the Q-learning / SARSA update. `Trainer` runs episodes and decays ε. |
-| [`js/render.js`](js/render.js) | Canvas drawing: tiles, heatmap, arrows, the agent with smooth movement, trail and particles. |
+| [`js/iso.js`](js/iso.js), [`js/side.js`](js/side.js) | The two ways to draw an island: from above with hills, and from the side. |
+| [`js/art.js`](js/art.js) | Pip, coins, flags and the colours of the ground. |
+| [`js/map.js`](js/map.js) | The map of islands. |
+| [`js/levels.js`](js/levels.js) | The islands, their quests and the field notes. |
 | [`js/chart.js`](js/chart.js) | The reward chart, no chart library. |
-| [`js/app.js`](js/app.js) | UI wiring: presets, editing, playback loop, sliders, keyboard shortcuts. |
+| [`js/app.js`](js/app.js) | The game around it: quests, notes, building, the drawer and the main loop. |
 
 Some details that matter:
 
 - **The state is the cell plus which coins are already taken.** Otherwise "the coin is still here" and "I already took it" would look the same to the agent, and it could not learn a coin detour. Up to 6 coins, so the table stays small.
 - **Timeouts are not deaths.** When an episode is cut off at the step limit, the update still looks ahead (bootstrapping), because the world did not really end. Only the goal, lava and pits are terminal.
 - **Zero-initialised Q-values plus a step penalty** means untried moves look better than tried ones, so even a greedy agent explores systematically. Try ε = 0 and see.
-- **Cliff edge** shows the classic difference: with ε = 0.1, Q-learning learns the shortest path along the lava (and still falls in sometimes while exploring), while SARSA learns a safer path one row up.
+- **Lava Ledge** shows the classic difference: with ε = 0.1, Q-learning learns the shortest path along the lava (and still falls in sometimes while exploring), while SARSA learns a safer path one row up.
 
-Every preset is solvable, and each one is learned in a few hundred episodes. Checked in the browser: after one 500-episode training run, the greedy policy reaches the goal on all six presets, with both Q-learning and SARSA.
+All 18 stars have been earned in a real playthrough. Learning is random, so a quest that asks for the very best route sometimes takes a few rounds of practice.
 
 ## Run it locally
 
@@ -62,26 +61,11 @@ python -m http.server 8000
 # open http://localhost:8000
 ```
 
-## Deploy to GitHub Pages
+The live site is served by GitHub Pages from `main`; the `.nojekyll` file tells Pages to serve the files as they are.
 
-1. Create an empty public repo named `rl-playground` on GitHub.
-2. Push this folder:
-   ```bash
-   git remote add origin https://github.com/suryasreenivasan/rl-playground.git
-   git push -u origin main
-   ```
-3. On GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
-4. After a minute the site is live at `https://suryasreenivasan.github.io/rl-playground/`.
+## Keyboard
 
-The `.nojekyll` file tells Pages to serve the files as they are.
-
-## Keyboard shortcuts
-
-`Space` play/pause · `N` step · `F` train 500 episodes · `T` test run · `R` reset agent. On the grid, the arrow keys move the cursor and `Enter` uses the selected tool.
-
-## Accessibility
-
-Real buttons, radio groups and sliders with labels; a visible focus ring; the grid can be edited and inspected from the keyboard; results are announced to screen readers; the colours meet contrast in light and dark mode; animations stop when `prefers-reduced-motion` is set.
+`T` try · `P` practise · `S` go solo · `Esc` close a panel. On the island, the arrow keys move a cursor and `Enter` looks at a tile, or builds on it when a piece is picked. Animations are cut back when `prefers-reduced-motion` is set.
 
 ## License
 
