@@ -61,7 +61,7 @@ export class WorldMap {
     const head = this.root.querySelector('.title').offsetHeight;
     const size = (this.size = this.tall ? Math.min(w * 0.62, 280) : Math.min(w * 0.235, vh * 0.42, 380));
     const rowH = size * 0.72;
-    const h = (this.h = this.tall ? head + 60 + rowH * 6 + 60 : Math.max(vh, 560));
+    const h = (this.h = this.tall ? head + 60 + rowH * 6 + 84 : Math.max(vh, 560));
     this.w = w;
     const dpr = Math.min(devicePixelRatio || 1, 2);
     this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
