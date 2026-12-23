@@ -5,11 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>RL Playground: teach Pip by letting it fail</title>
   <meta name="description" content="A small game about reinforcement learning. Six islands, one clueless creature, and hills that grow wherever it learns to expect something good.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://suryasreenivasan.github.io/rl-playground/">
+  <meta property="og:title" content="RL Playground: teach Pip by letting it fail">
+  <meta property="og:description" content="A small game about reinforcement learning. Six islands, one clueless creature, and hills that grow wherever it learns to expect something good.">
+  <meta property="og:image" content="https://suryasreenivasan.github.io/rl-playground/docs/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The RL Playground map: six small islands in a blue sea, joined by stepping stones">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#5cc3cf">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 27C1 4 31 4 29 27q0 3-4 3H7q-4 0-4-3z' fill='%236c4df2'/%3E%3Ccircle cx='11.500' cy='19' r='3.600' fill='%23fff'/%3E%3Ccircle cx='20.500' cy='19' r='3.600' fill='%23fff'/%3E%3Ccircle cx='12.500' cy='19' r='1.900' fill='%231b1530'/%3E%3Ccircle cx='21.500' cy='19' r='1.900' fill='%231b1530'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <style>
+    /* The loading sign is styled here so it still works if style.css doesn't arrive. */
+    html { background: #3fa3b8; }
+    .loading { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 90px 20px 20px; pointer-events: none; font: 700 1.05rem/1.4 ui-rounded, "Segoe UI", system-ui, sans-serif; color: #1d2b3a; }
+    .loading[data-stuck] { z-index: 20; background: #6fcdd4; pointer-events: auto; }
+    .loading > div { display: grid; justify-items: center; gap: 12px; max-width: 320px; padding: 20px 26px; text-align: center; background: #fffaf0; border-radius: 20px; box-shadow: 0 4px 0 #dccdaa, 0 12px 24px rgba(20, 60, 80, 0.2); pointer-events: auto; }
+    .loading p { margin: 0; }
+  </style>
+  <script>
+    // Swaps the loading sign for a message if a file fails, or if things take very long.
+    (function () {
+      function tell(text, stuck) {
+        var sign = document.getElementById('loading');
+        if (!sign) {
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { tell(text, stuck); });
+          return;
+        }
+        if (stuck) sign.dataset.stuck = '';
+        document.getElementById('loadingText').textContent = text;
+        document.getElementById('loadingRetry').hidden = false;
+      }
+      addEventListener('error', function (e) {
+        var el = e.target, file = el && (el.tagName === 'SCRIPT' || el.tagName === 'LINK');
+        if (file || (e.filename || '').indexOf(location.origin) === 0) {
+          clearTimeout(slow);
+          tell('Part of the game didn’t load. Check your connection, then try again.', file);
+        }
+      }, true);
+      var slow = setTimeout(function () { tell('This is taking a while. You can keep waiting or try again.'); }, 15000);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
+  <div id="loading" class="loading"><div>
+    <svg width="60" height="60" aria-hidden="true" viewBox="0 0 32 32"><path d="M3 27C1 4 31 4 29 27q0 3-4 3H7q-4 0-4-3z" fill="#6c4df2"/><circle cx="11.500" cy="19" r="3.600" fill="#fff"/><circle cx="20.500" cy="19" r="3.600" fill="#fff"/><circle cx="12.500" cy="19" r="1.900" fill="#1b1530"/><circle cx="21.500" cy="19" r="1.900" fill="#1b1530"/></svg>
+    <p id="loadingText" role="status">Getting the islands ready…</p>
+    <button id="loadingRetry" class="chunk small" onclick="location.reload()" hidden>Try again</button>
+    <noscript><style>#loadingText { display: none; }</style><p>RL Playground needs JavaScript. Turn it on, then reload the page.</p></noscript>
+  </div></div>
+
   <main id="map" class="map">
     <canvas aria-hidden="true"></canvas>
     <header class="title">
@@ -22,6 +69,7 @@
       <svg viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(38 22 22)"><rect x="18.500" y="3" width="7" height="6" rx="1.500" fill="#a8703f"/><path d="M18 9h8v6c5 2 6 5 6 9v11q0 5-5 5H17q-5 0-5-5V24c0-4 1-7 6-9z" fill="#d6f5e6" fill-opacity=".85" stroke="#2f7f86" stroke-width="2"/><rect x="17" y="22" width="10" height="13" rx="2" fill="#fff4d6" stroke="#c9a464"/></g></svg>
     </button>
     <footer class="credits">
+      <a href="https://suryasreenivasan.github.io/">More projects</a>
       <a href="https://github.com/suryasreenivasan/rl-playground" target="_blank" rel="noopener">Source</a>
       <a href="https://github.com/suryasreenivasan/mario-dqn" target="_blank" rel="noopener">Mario DQN</a>
     </footer>
@@ -109,6 +157,6 @@
 
   <button class="found" id="found" hidden></button>
   <canvas id="confetti" aria-hidden="true"></canvas>
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

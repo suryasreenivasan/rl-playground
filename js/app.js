@@ -511,7 +511,7 @@ function announceSolo() {
 }
 
 function frame(now) {
-  if (!level) { if (!$('map').hidden) map.draw(now); drawConfetti(); return requestAnimationFrame(frame); }
+  if (!level) { if (!$('map').hidden && map.pts) map.draw(now); drawConfetti(); return requestAnimationFrame(frame); }
   const dt = Math.min(100, now - (frame.last || now));
   frame.last = now;
 
@@ -655,6 +655,13 @@ renderNotes();
 setTool(null);
 route();
 requestAnimationFrame(frame);
+
+// Take the loading sign down once the map or an island has been drawn.
+requestAnimationFrame(function ready() {
+  if (!level && !map.pts) return requestAnimationFrame(ready);
+  const sign = $('loading');
+  if (sign && !('stuck' in sign.dataset)) sign.remove();
+});
 
 // Handy for poking at it from the console.
 window.rl = { get session() { return s; }, get level() { return level; }, get mode() { return mode; }, LEVELS, save };
